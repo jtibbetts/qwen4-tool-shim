@@ -42,8 +42,12 @@ should trigger it. Healthy = JSON `tool_calls` + `finish_reason:
    Ollama v0.40.22: the native `/api/chat` and the OpenAI-compatible
    `/v1/chat/completions` both return structured `tool_calls` — streaming
    included, with schema-based type coercion (an integer parameter arrives
-   as an int). Nothing to patch, nothing to proxy.
-2. **Conversion shim** (running here in production): single-file,
+   as an int), and parallel tool calls. Nothing to patch, nothing to proxy.
+   LiteLLM users: route through its `openai/` provider against `/v1` —
+   LiteLLM's native `ollama/` provider drops parallel tool calls
+   (BerriAI/litellm#31911).
+2. **Conversion shim** (verified end-to-end; John's gateway now serves
+   Qwen4 via Ollama — option 1): single-file,
    stdlib-only Python proxy, no dependencies, OpenAI-compatible; rewrites
    native calls to JSON tool_calls, streaming + non-streaming, schema-based
    type coercion (integer/number/boolean/array/object; strings stay strings

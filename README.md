@@ -49,13 +49,21 @@ survive a reboot -- relaunch it after restarts, or install a launchd agent.
 
 ## Wiring
 
-- LiteLLM (~/litellm-gateway/config.yaml): the lmstudio-qwen4-35b-a3b entry
-  points at http://host.docker.internal:1235/v1 (the shim). Backup of the
-  original: config.yaml.bak-pre-shim. To bypass the shim, restore port 1234
-  in api_base and restart the litellm container.
-- Other clients: point at http://localhost:1235/v1 instead of
-  http://localhost:1234/v1.
-- After editing config.yaml: docker restart the litellm container.
+- NOTE (2026-12-12): John's LiteLLM gateway now serves Qwen4 through
+  Ollama (`openai/qwen4:35b-a3b` at `http://host.docker.internal:11434/v1`)
+  — native tool parsing, no shim in the request path. The shim below
+  remains the fix for LM Studio MLX and other runtimes without a Qwen4
+  parser. Gateway rollbacks: `config.yaml.bak-pre-ollama`,
+  `config.yaml.bak-pre-shim`.
+- LiteLLM caveat: route Ollama models through LiteLLM's `openai/` provider
+  against its `/v1` endpoint. LiteLLM's native `ollama/` provider drops
+  parallel tool calls (BerriAI/litellm#31911) — reproduced 4/4 on
+  2026-12-12; the provider switch fixed it (suite: 5/5 PASS).
+- To route a model through the shim instead: set its api_base to
+  `http://host.docker.internal:1235/v1` and restart the litellm container.
+- Other clients (LM Studio MLX route): point at `http://localhost:1235/v1`
+  instead of `http://localhost:1234/v1`.
+- After editing config.yaml: `docker restart litellm-gateway-litellm-1`.
 
 ## Tests
 
