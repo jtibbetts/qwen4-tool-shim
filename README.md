@@ -3,6 +3,14 @@
 An OpenAI-compatible proxy that fixes tool calling for Qwen4 models served
 through LM Studio's MLX runtime. Stdlib-only Python 3, no dependencies.
 
+## Do you need this shim?
+
+Maybe not. **Ollama parses Qwen4 tool calls natively** — verified
+2026-12-12 on Ollama v0.40.22 (`ollama pull qwen4:35b-a3b`): both the
+native and OpenAI-compatible APIs return structured `tool_calls`, streaming
+included, with schema-based type coercion. This shim is for LM Studio MLX
+and other runtimes that lack a Qwen4 parser.
+
 ## The problem
 
 Qwen4 emits tool calls in a native pseudo-XML protocol: an open tag, a
